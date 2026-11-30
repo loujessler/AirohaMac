@@ -2,6 +2,8 @@
 #import "AudioRoute.h"
 #import <signal.h>
 
+static NSString *const HideMenuBarIcon = @"HideMenuBarIcon";
+
 @interface AppDelegate : NSObject <NSApplicationDelegate, NSMenuDelegate>
 @end
 
@@ -42,8 +44,12 @@
     _retry = [menu addItemWithTitle:@"Повторить подключение" action:@selector(retry:) keyEquivalent:@""];
     _retry.target = self;
     [menu addItem:NSMenuItem.separatorItem];
+    NSMenuItem *hide = [menu addItemWithTitle:@"Скрыть значок" action:@selector(hideMenuBarIcon:) keyEquivalent:@""];
+    hide.target = self;
+    hide.toolTip = @"Чтобы вернуть значок, снова откройте Airoha Mac.";
     [menu addItemWithTitle:@"Выйти" action:@selector(terminate:) keyEquivalent:@"q"].target = NSApp;
     _item.menu = menu;
+    _item.visible = ![NSUserDefaults.standardUserDefaults boolForKey:HideMenuBarIcon];
 
     _route = [AudioRoute new];
     [_route startMonitoring];
@@ -94,6 +100,15 @@
 }
 - (void)adjust:(NSSlider *)slider { [_route setListeningVolume:slider.floatValue / 100]; [self update:nil]; }
 - (void)retry:(id)sender { [_route retry]; }
+- (void)hideMenuBarIcon:(id)sender {
+    [NSUserDefaults.standardUserDefaults setBool:YES forKey:HideMenuBarIcon];
+    _item.visible = NO;
+}
+- (BOOL)applicationShouldHandleReopen:(NSApplication *)app hasVisibleWindows:(BOOL)visible {
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:HideMenuBarIcon];
+    _item.visible = YES;
+    return NO;
+}
 - (void)applicationWillTerminate:(NSNotification *)note { [_route stop]; }
 @end
 

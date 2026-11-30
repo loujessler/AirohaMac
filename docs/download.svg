@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="226" height="38" viewBox="0 0 226 38" role="img" aria-label="Скачать для macOS">
+  <rect width="226" height="38" rx="6" fill="#5E51AF"/>
+  <g fill="none" stroke="#FFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 10v12m-5-5 5 5 5-5M16 23v4h16v-4"/>
+  </g>
+  <text x="46" y="24" fill="#FFF" font-family="system-ui, sans-serif" font-size="14" font-weight="650" letter-spacing=".5">СКАЧАТЬ ДЛЯ macOS</text>
+</svg>
