@@ -5,9 +5,14 @@ app=${1:-"$PWD/build/Airoha Mac.app"}
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 iconset="$stage/AppIcon.iconset"
-mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$iconset"
+frameworks="$app/Contents/Frameworks"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$frameworks" "$iconset"
+bash tools/fetch-sparkle.sh "$stage/sparkle"
+ditto "$stage/sparkle/Sparkle.framework" "$frameworks/Sparkle.framework"
+cp "$stage/sparkle/LICENSE" "$app/Contents/Resources/Sparkle-LICENSE.txt"
 xcrun clang -arch arm64 -arch x86_64 -O2 -Wall -Wextra -Wno-unused-parameter -Werror -fobjc-arc -mmacosx-version-min=14.2 \
-    main.m AudioRoute.m Gain.c -framework AppKit -framework CoreAudio -framework AudioToolbox \
+    main.m VolumePanel.m AudioRoute.m Gain.c -framework AppKit -framework CoreAudio -framework AudioToolbox \
+    -F "$frameworks" -framework Sparkle -Wl,-rpath,@executable_path/../Frameworks \
     -o "$app/Contents/MacOS/AirohaMac"
 cp Info.plist "$app/Contents/Info.plist"
 sips -s format png Resources/AppIcon.svg --out "$stage/master.png" >/dev/null
@@ -18,4 +23,4 @@ for size in 16 32 128 256 512; do
 done
 iconutil -c icns "$iconset" -o "$app/Contents/Resources/AppIcon.icns"
 /usr/bin/codesign --force --sign - "$app"
-/usr/bin/codesign --verify --strict "$app"
+/usr/bin/codesign --verify --deep --strict --all-architectures "$app"

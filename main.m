@@ -1,56 +1,46 @@
 #import <AppKit/AppKit.h>
+#import <Sparkle/Sparkle.h>
 #import "AudioRoute.h"
+#import "VolumePanel.h"
 #import <signal.h>
 
 static NSString *const HideMenuBarIcon = @"HideMenuBarIcon";
 
-@interface AppDelegate : NSObject <NSApplicationDelegate, NSMenuDelegate>
+@interface AppDelegate : NSObject <NSApplicationDelegate>
 @end
 
 @implementation AppDelegate {
     AudioRoute *_route;
     NSStatusItem *_item;
-    NSMenuItem *_statusLine, *_retry;
-    NSMenu *_headphones;
-    NSSlider *_slider;
-    NSTextField *_percentage;
+    VolumePanel *_panel;
+    NSPopover *_popover;
+    SPUStandardUpdaterController *_updates;
     NSTimer *_timer;
     dispatch_source_t _termination;
 }
 
 - (void)applicationDidFinishLaunching:(NSNotification *)note {
-    _item = [[NSStatusBar systemStatusBar] statusItemWithLength:NSSquareStatusItemLength];
+    _item = [NSStatusBar.systemStatusBar statusItemWithLength:NSSquareStatusItemLength];
     _item.button.image = [NSImage imageWithSystemSymbolName:@"headphones" accessibilityDescription:@"Airoha Mac"];
-    NSMenu *menu = [NSMenu new];
-    menu.autoenablesItems = NO;
-    menu.delegate = self;
-    _statusLine = [menu addItemWithTitle:@"Airoha Mac" action:NULL keyEquivalent:@""];
-    _statusLine.enabled = NO;
-    NSView *control = [[NSView alloc] initWithFrame:NSMakeRect(0,0,240,36)];
-    _slider = [NSSlider sliderWithValue:12.5 minValue:0 maxValue:100 target:self action:@selector(adjust:)];
-    _slider.frame = NSMakeRect(15,6,160,24);
-    [_slider setAccessibilityLabel:@"Громкость наушников"];
-    [control addSubview:_slider];
-    _percentage = [NSTextField labelWithString:@"—"];
-    _percentage.frame = NSMakeRect(179,10,48,18);
-    [control addSubview:_percentage];
-    NSMenuItem *row = [NSMenuItem new];
-    row.view = control;
-    [menu addItem:row];
-    _headphones = [[NSMenu alloc] initWithTitle:@"Привязка наушников"];
-    _headphones.autoenablesItems = NO;
-    _headphones.delegate = self;
-    [menu addItemWithTitle:_headphones.title action:NULL keyEquivalent:@""].submenu = _headphones;
-    _retry = [menu addItemWithTitle:@"Повторить подключение" action:@selector(retry:) keyEquivalent:@""];
-    _retry.target = self;
-    [menu addItem:NSMenuItem.separatorItem];
-    NSMenuItem *hide = [menu addItemWithTitle:@"Скрыть значок" action:@selector(hideMenuBarIcon:) keyEquivalent:@""];
-    hide.target = self;
-    hide.toolTip = @"Чтобы вернуть значок, снова откройте Airoha Mac.";
-    [menu addItemWithTitle:@"Выйти" action:@selector(terminate:) keyEquivalent:@"q"].target = NSApp;
-    _item.menu = menu;
+    _item.button.target = self;
+    _item.button.action = @selector(togglePanel:);
     _item.visible = ![NSUserDefaults.standardUserDefaults boolForKey:HideMenuBarIcon];
 
+    _panel = [VolumePanel new];
+    [_panel view];
+    _panel.slider.target = self;
+    _panel.slider.action = @selector(adjust:);
+    _panel.devices.target = self;
+    _panel.devices.action = @selector(showHeadphones:);
+    _panel.more.target = self;
+    _panel.more.action = @selector(showMore:);
+    _panel.retry.target = self;
+    _panel.retry.action = @selector(retry:);
+    _popover = [NSPopover new];
+    _popover.contentViewController = _panel;
+    _popover.behavior = NSPopoverBehaviorTransient;
+
+    _updates = [[SPUStandardUpdaterController alloc] initWithStartingUpdater:YES updaterDelegate:nil userDriverDelegate:nil];
     _route = [AudioRoute new];
     [_route startMonitoring];
     _timer = [NSTimer timerWithTimeInterval:0.35 target:self selector:@selector(update:) userInfo:nil repeats:YES];
@@ -63,17 +53,23 @@ static NSString *const HideMenuBarIcon = @"HideMenuBarIcon";
     dispatch_resume(_termination);
 }
 - (void)update:(id)sender {
-    _statusLine.title = _route.status;
     _item.button.toolTip = _route.status;
-    _slider.enabled = _route.active;
-    _slider.doubleValue = 100 * _route.volume;
-    _percentage.stringValue = _route.active ? [NSString stringWithFormat:@"%.0f %%", 100 * _route.volume] : @"—";
-    _retry.hidden = !_route.failed;
+    if (_popover.shown) [self refreshPanel];
 }
-- (void)menuWillOpen:(NSMenu *)menu { [self update:nil]; }
-- (void)menuNeedsUpdate:(NSMenu *)menu {
-    if (menu != _headphones) return;
-    [menu removeAllItems];
+- (void)refreshPanel {
+    [_panel displayVolume:_route.volume active:_route.active failed:_route.failed status:_route.status];
+    if (!NSEqualSizes(_popover.contentSize, _panel.preferredContentSize))
+        _popover.contentSize = _panel.preferredContentSize;
+}
+- (void)togglePanel:(id)sender {
+    if (_popover.shown) { [_popover performClose:nil]; return; }
+    [self refreshPanel];
+    [_popover showRelativeToRect:_item.button.bounds ofView:_item.button preferredEdge:NSRectEdgeMinY];
+    [_popover.contentViewController.view.window makeKeyWindow];
+}
+- (void)showHeadphones:(NSButton *)sender {
+    NSMenu *menu = [[NSMenu alloc] initWithTitle:@"Привязка наушников"];
+    menu.autoenablesItems = NO;
     NSDictionary<NSString *, NSString *> *devices = [_route connectedHeadphones];
     NSString *selected = _route.headphoneUID;
     if (selected && !devices[selected]) {
@@ -92,6 +88,7 @@ static NSString *const HideMenuBarIcon = @"HideMenuBarIcon";
     [menu addItem:NSMenuItem.separatorItem];
     [menu addItemWithTitle:@"Выбрать в настройках звука…" action:@selector(selectInSettings:) keyEquivalent:@""].target = self;
     if (selected) [menu addItemWithTitle:@"Снять привязку" action:@selector(bind:) keyEquivalent:@""].target = self;
+    [menu popUpMenuPositioningItem:nil atLocation:NSMakePoint(0, NSMinY(sender.bounds)) inView:sender];
 }
 - (void)bind:(NSMenuItem *)sender { [_route bindHeadphoneUID:sender.representedObject]; }
 - (void)selectInSettings:(id)sender {
@@ -100,7 +97,46 @@ static NSString *const HideMenuBarIcon = @"HideMenuBarIcon";
 }
 - (void)adjust:(NSSlider *)slider { [_route setListeningVolume:slider.floatValue / 100]; [self update:nil]; }
 - (void)retry:(id)sender { [_route retry]; }
+- (void)showMore:(NSButton *)sender {
+    NSMenu *menu = [[NSMenu alloc] initWithTitle:@"Ещё"];
+    menu.autoenablesItems = NO;
+    NSString *version = [NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"];
+    [menu addItemWithTitle:[@"Airoha Mac " stringByAppendingString:version] action:NULL keyEquivalent:@""].enabled = NO;
+    NSMenuItem *check = [menu addItemWithTitle:@"Проверить обновления…" action:@selector(checkUpdates:) keyEquivalent:@""];
+    check.target = self;
+    check.enabled = _updates.updater.canCheckForUpdates;
+
+    NSMenu *options = [[NSMenu alloc] initWithTitle:@"Автообновление"];
+    options.autoenablesItems = NO;
+    NSMenuItem *checks = [options addItemWithTitle:@"Проверять автоматически" action:@selector(toggleChecks:) keyEquivalent:@""];
+    checks.target = self;
+    checks.state = _updates.updater.automaticallyChecksForUpdates ? NSControlStateValueOn : NSControlStateValueOff;
+    NSMenuItem *install = [options addItemWithTitle:@"Устанавливать автоматически" action:@selector(toggleInstalls:) keyEquivalent:@""];
+    install.target = self;
+    install.enabled = _updates.updater.allowsAutomaticUpdates && _updates.updater.automaticallyChecksForUpdates;
+    install.state = install.enabled && _updates.updater.automaticallyDownloadsUpdates ? NSControlStateValueOn : NSControlStateValueOff;
+    [menu addItemWithTitle:options.title action:NULL keyEquivalent:@""].submenu = options;
+
+    [menu addItem:NSMenuItem.separatorItem];
+    NSMenuItem *hide = [menu addItemWithTitle:@"Скрыть значок" action:@selector(hideMenuBarIcon:) keyEquivalent:@""];
+    hide.target = self;
+    hide.toolTip = @"Чтобы вернуть значок, снова откройте Airoha Mac.";
+    [menu addItemWithTitle:@"Выйти" action:@selector(terminate:) keyEquivalent:@"q"].target = NSApp;
+    [menu popUpMenuPositioningItem:nil atLocation:NSMakePoint(0, NSMinY(sender.bounds)) inView:sender];
+}
+- (void)checkUpdates:(id)sender {
+    [_popover performClose:nil];
+    [NSApp activate];
+    [_updates checkForUpdates:sender];
+}
+- (void)toggleChecks:(id)sender {
+    _updates.updater.automaticallyChecksForUpdates = !_updates.updater.automaticallyChecksForUpdates;
+}
+- (void)toggleInstalls:(id)sender {
+    _updates.updater.automaticallyDownloadsUpdates = !_updates.updater.automaticallyDownloadsUpdates;
+}
 - (void)hideMenuBarIcon:(id)sender {
+    [_popover performClose:nil];
     [NSUserDefaults.standardUserDefaults setBool:YES forKey:HideMenuBarIcon];
     _item.visible = NO;
 }
