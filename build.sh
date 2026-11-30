@@ -15,6 +15,7 @@ xcrun clang -arch arm64 -arch x86_64 -O2 -Wall -Wextra -Wno-unused-parameter -We
     -F "$frameworks" -framework Sparkle -Wl,-rpath,@executable_path/../Frameworks \
     -o "$app/Contents/MacOS/AirohaMac"
 cp Info.plist "$app/Contents/Info.plist"
+cp -R Resources/*.lproj "$app/Contents/Resources/"
 sips -s format png Resources/AppIcon.svg --out "$stage/master.png" >/dev/null
 for size in 16 32 128 256 512; do
     retina=$((size * 2))

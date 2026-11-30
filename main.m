@@ -70,17 +70,17 @@ static NSString *const HideMenuBarIcon = @"HideMenuBarIcon";
     [_popover.contentViewController.view.window makeKeyWindow];
 }
 - (NSMenu *)headphonesMenu {
-    NSMenu *menu = [[NSMenu alloc] initWithTitle:@"Привязка наушников"];
+    NSMenu *menu = [[NSMenu alloc] initWithTitle:NSLocalizedString(@"Select Earbuds", nil)];
     menu.autoenablesItems = NO;
     NSDictionary<NSString *, NSString *> *devices = [_route connectedHeadphones];
     NSString *selected = _route.headphoneUID;
     if (selected && !devices[selected]) {
-        NSMenuItem *offline = [menu addItemWithTitle:[NSString stringWithFormat:@"%@ (отключены)", selected]
+        NSMenuItem *offline = [menu addItemWithTitle:[NSString stringWithFormat:NSLocalizedString(@"%@ (disconnected)", nil), selected]
                                              action:NULL keyEquivalent:@""];
         offline.enabled = NO;
         offline.state = NSControlStateValueOn;
     }
-    if (!devices.count) [menu addItemWithTitle:@"Нет подключённых наушников" action:NULL keyEquivalent:@""].enabled = NO;
+    if (!devices.count) [menu addItemWithTitle:NSLocalizedString(@"No earbuds connected", nil) action:NULL keyEquivalent:@""].enabled = NO;
     for (NSString *uid in [devices keysSortedByValueUsingSelector:@selector(localizedStandardCompare:)]) {
         NSMenuItem *item = [menu addItemWithTitle:devices[uid] action:@selector(bind:) keyEquivalent:@""];
         item.target = self;
@@ -88,8 +88,8 @@ static NSString *const HideMenuBarIcon = @"HideMenuBarIcon";
         item.state = [uid isEqualToString:selected] ? NSControlStateValueOn : NSControlStateValueOff;
     }
     [menu addItem:NSMenuItem.separatorItem];
-    [menu addItemWithTitle:@"Выбрать в настройках звука…" action:@selector(selectInSettings:) keyEquivalent:@""].target = self;
-    if (selected) [menu addItemWithTitle:@"Снять привязку" action:@selector(bind:) keyEquivalent:@""].target = self;
+    [menu addItemWithTitle:NSLocalizedString(@"Choose in Sound Settings…", nil) action:@selector(selectInSettings:) keyEquivalent:@""].target = self;
+    if (selected) [menu addItemWithTitle:NSLocalizedString(@"Clear Selection", nil) action:@selector(bind:) keyEquivalent:@""].target = self;
     return menu;
 }
 - (void)bind:(NSMenuItem *)sender { [_route bindHeadphoneUID:sender.representedObject]; }
@@ -100,33 +100,33 @@ static NSString *const HideMenuBarIcon = @"HideMenuBarIcon";
 - (void)adjust:(NSSlider *)slider { [_route setListeningVolume:slider.floatValue / 100]; [self update:nil]; }
 - (void)retry:(id)sender { [_route retry]; }
 - (void)showMore:(NSButton *)sender {
-    NSMenu *menu = [[NSMenu alloc] initWithTitle:@"Ещё"];
+    NSMenu *menu = [[NSMenu alloc] initWithTitle:NSLocalizedString(@"More", nil)];
     menu.autoenablesItems = NO;
     NSString *version = [NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"];
     [menu addItemWithTitle:[@"Airoha Mac " stringByAppendingString:version] action:NULL keyEquivalent:@""].enabled = NO;
     NSMenu *headphones = [self headphonesMenu];
     [menu addItemWithTitle:headphones.title action:NULL keyEquivalent:@""].submenu = headphones;
     [menu addItem:NSMenuItem.separatorItem];
-    NSMenuItem *check = [menu addItemWithTitle:@"Проверить обновления…" action:@selector(checkUpdates:) keyEquivalent:@""];
+    NSMenuItem *check = [menu addItemWithTitle:NSLocalizedString(@"Check for Updates…", nil) action:@selector(checkUpdates:) keyEquivalent:@""];
     check.target = self;
     check.enabled = _updates.updater.canCheckForUpdates;
 
-    NSMenu *options = [[NSMenu alloc] initWithTitle:@"Автообновление"];
+    NSMenu *options = [[NSMenu alloc] initWithTitle:NSLocalizedString(@"Automatic Updates", nil)];
     options.autoenablesItems = NO;
-    NSMenuItem *checks = [options addItemWithTitle:@"Проверять автоматически" action:@selector(toggleChecks:) keyEquivalent:@""];
+    NSMenuItem *checks = [options addItemWithTitle:NSLocalizedString(@"Check Automatically", nil) action:@selector(toggleChecks:) keyEquivalent:@""];
     checks.target = self;
     checks.state = _updates.updater.automaticallyChecksForUpdates ? NSControlStateValueOn : NSControlStateValueOff;
-    NSMenuItem *install = [options addItemWithTitle:@"Устанавливать автоматически" action:@selector(toggleInstalls:) keyEquivalent:@""];
+    NSMenuItem *install = [options addItemWithTitle:NSLocalizedString(@"Install Automatically", nil) action:@selector(toggleInstalls:) keyEquivalent:@""];
     install.target = self;
     install.enabled = _updates.updater.allowsAutomaticUpdates && _updates.updater.automaticallyChecksForUpdates;
     install.state = install.enabled && _updates.updater.automaticallyDownloadsUpdates ? NSControlStateValueOn : NSControlStateValueOff;
     [menu addItemWithTitle:options.title action:NULL keyEquivalent:@""].submenu = options;
 
     [menu addItem:NSMenuItem.separatorItem];
-    NSMenuItem *hide = [menu addItemWithTitle:@"Скрыть значок" action:@selector(hideMenuBarIcon:) keyEquivalent:@""];
+    NSMenuItem *hide = [menu addItemWithTitle:NSLocalizedString(@"Hide Icon", nil) action:@selector(hideMenuBarIcon:) keyEquivalent:@""];
     hide.target = self;
-    hide.toolTip = @"Чтобы вернуть значок, снова откройте Airoha Mac.";
-    [menu addItemWithTitle:@"Выйти" action:@selector(terminate:) keyEquivalent:@"q"].target = NSApp;
+    hide.toolTip = NSLocalizedString(@"Open Airoha Mac again to show the icon.", nil);
+    [menu addItemWithTitle:NSLocalizedString(@"Quit", nil) action:@selector(terminate:) keyEquivalent:@"q"].target = NSApp;
     [menu popUpMenuPositioningItem:nil atLocation:NSMakePoint(0, NSMinY(sender.bounds)) inView:sender];
 }
 - (void)checkUpdates:(id)sender {

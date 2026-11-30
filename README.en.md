@@ -18,14 +18,14 @@
 
 ![The earbuds icon and volume panel in dark and light mode. The left panel shows 25% volume. The right panel is waiting for the selected earbuds to connect.](docs/menu-preview.png)
 
-<p align="center"><sub>Airoha Mac 1.2.1 · Volume and connection status</sub></p>
+<p align="center"><sub>Volume and connection status in the Russian interface</sub></p>
 
 ## Features
 
 - **Start at low volume.** When your selected earbuds connect, Airoha Mac makes them the audio output and sets the volume to 12.5%.
 - **Use the standard controls.** Adjust the level with your keyboard, Control Center or **System Settings → Sound**. If macOS shows a separate AirPods settings page, its volume slider works too.
-- **Hide the menu bar icon.** Choose **Ещё (…) → Скрыть значок** (More → Hide Icon). Volume control and connection handling continue in the background. Open Airoha Mac again from Finder or Spotlight to bring the icon back.
-- **Get updates automatically.** Sparkle checks for new versions and downloads signed updates in the background by default. Choose **Ещё (…) → Автообновление** to change automatic checks and installation, or **Проверить обновления…** to check now.
+- **Hide the menu bar icon.** Choose **More (…) → Hide Icon**. Volume control and connection handling continue in the background. Open Airoha Mac again from Finder or Spotlight to bring the icon back.
+- **Get updates automatically.** Sparkle checks for new versions and downloads signed updates in the background by default. Choose **More (…) → Automatic Updates** to change automatic checks and installation, or **More (…) → Check for Updates…** to check now.
 
 ## Installation
 
@@ -49,30 +49,30 @@ If you use version 1.1.1 or earlier, install the current release once through Ho
 
 ## First launch
 
-The app’s menus are in Russian. The steps below use the labels you’ll see on screen.
-
 1. Open **Airoha Mac** and connect your earbuds over Bluetooth.
-2. Click the earbuds icon in the menu bar and choose **Ещё (…) → Привязка наушников** (More → Select Earbuds). Choose your pair by name and Bluetooth address.
-3. Allow system audio recording when macOS asks. Once the panel shows **Регулировка громкости включена** (Volume control is on), leave the earbuds on the table, play a familiar track and try a few volume steps.
+2. Click the earbuds icon in the menu bar and choose **More (…) → Select Earbuds**. Choose your pair by name and Bluetooth address.
+3. Allow system audio recording when macOS asks. Once the panel shows **Volume control is on**, leave the earbuds on the table, play a familiar track and try a few volume steps.
 
 To start the app at login, add it under **System Settings → General → Login Items**.
+
+**App language.** Airoha Mac supports English and Russian and follows your macOS language preferences. To choose a language just for this app, open **System Settings → General → Language & Region → Applications**, add **Airoha Mac**, choose a language and relaunch the app.
 
 <details>
 <summary>If macOS blocks the first launch or your earbuds are silent</summary>
 
 Public builds use ad-hoc signing and are not notarized by Apple. If macOS blocks the first launch, try opening the app once, then select **System Settings → Privacy &amp; Security → Open Anyway**.
 
-If the earbuds are silent, check Airoha Mac’s system audio recording permission in **Privacy &amp; Security**. macOS may ask for permission again after an update. If the panel shows **Повторить** (Retry), click it.
+If the earbuds are silent, check Airoha Mac’s system audio recording permission in **Privacy &amp; Security**. macOS may ask for permission again after an update. If the panel shows **Retry**, click it.
 
 </details>
 
 ## Switching earbuds
 
-Open **Ещё (…) → Привязка наушников** and select another connected pair. A check mark identifies the current pair. Airoha Mac remembers its Bluetooth address, so you can rename it.
+Open **More (…) → Select Earbuds** and select another connected pair. A check mark identifies the current pair. Airoha Mac remembers its Bluetooth address, so you can rename it.
 
-To choose a pair in macOS, open **Ещё (…) → Привязка наушников → Выбрать в настройках звука…** (Choose in Sound Settings). Within two minutes, switch the system **output** to the earbuds you want. If they’re already the output, select them directly in the app’s menu.
+To choose a pair in macOS, open **More (…) → Select Earbuds → Choose in Sound Settings…**. Within two minutes, switch the system **output** to the earbuds you want. If they’re already the output, select them directly in the app’s menu.
 
-**Снять привязку** (Clear Selection) mutes the previous pair, stops audio processing and clears the saved selection.
+**Clear Selection** mutes the previous pair, stops audio processing and clears the saved selection.
 
 ## Compatibility
 
@@ -110,7 +110,7 @@ To publish a release, increment both version numbers in `Info.plist` and run `./
 <details>
 <summary>Uninstall</summary>
 
-Choose **Ещё (…) → Выйти** (More → Quit). If you added Airoha Mac to Login Items, remove it from that list.
+Choose **More (…) → Quit**. If you added Airoha Mac to Login Items, remove it from that list.
 
 - **Homebrew.** Run `brew uninstall --cask airoha-mac`.
 - **ZIP.** Move Airoha Mac from **Applications** to the Trash.

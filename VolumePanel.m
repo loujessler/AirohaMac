@@ -36,11 +36,11 @@ static NSColor *accent(void) {
     title.font = [NSFont systemFontOfSize:17 weight:NSFontWeightSemibold];
     _more = [NSButton buttonWithImage:symbol(@"ellipsis.circle") target:nil action:NULL];
     _more.bordered = NO;
-    _more.toolTip = @"Ещё";
-    [_more setAccessibilityLabel:@"Ещё"];
+    _more.toolTip = NSLocalizedString(@"More", nil);
+    [_more setAccessibilityLabel:NSLocalizedString(@"More", nil)];
     NSStackView *header = row(@[icon, title, [NSView new], _more], 8);
 
-    NSTextField *label = [NSTextField labelWithString:@"Громкость"];
+    NSTextField *label = [NSTextField labelWithString:NSLocalizedString(@"Volume", nil)];
     label.font = [NSFont systemFontOfSize:14 weight:NSFontWeightMedium];
     _amount = [NSTextField labelWithString:@"—"];
     _amount.font = [NSFont monospacedDigitSystemFontOfSize:25 weight:NSFontWeightSemibold];
@@ -52,7 +52,7 @@ static NSColor *accent(void) {
     _slider = [NSSlider sliderWithValue:0 minValue:0 maxValue:100 target:nil action:NULL];
     _slider.continuous = YES;
     _slider.trackFillColor = accent();
-    [_slider setAccessibilityLabel:@"Громкость наушников"];
+    [_slider setAccessibilityLabel:NSLocalizedString(@"Earbud volume", nil)];
     NSImageView *quiet = [NSImageView imageViewWithImage:symbol(@"speaker.fill")];
     NSImageView *loud = [NSImageView imageViewWithImage:symbol(@"speaker.wave.3.fill")];
     for (NSImageView *speaker in @[quiet, loud]) {
@@ -90,9 +90,9 @@ static NSColor *accent(void) {
         [_status.widthAnchor constraintEqualToAnchor:volumeCard.widthAnchor],
     ]];
 
-    _retry = [NSButton buttonWithTitle:@"Повторить" target:nil action:NULL];
-    _retry.toolTip = @"Повторить подключение";
-    [_retry setAccessibilityLabel:@"Повторить подключение"];
+    _retry = [NSButton buttonWithTitle:NSLocalizedString(@"Retry", nil) target:nil action:NULL];
+    _retry.toolTip = NSLocalizedString(@"Retry connection", nil);
+    [_retry setAccessibilityLabel:NSLocalizedString(@"Retry connection", nil)];
     _retry.hidden = YES;
 
     NSStackView *body = [NSStackView stackViewWithViews:@[header, card, _retry]];

@@ -7,10 +7,10 @@
     <key>CFBundleExecutable</key><string>AirohaMac</string>
     <key>CFBundleIconFile</key><string>AppIcon.icns</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleVersion</key><string>5</string>
-    <key>CFBundleShortVersionString</key><string>1.2.1</string>
-    <key>CFBundleDevelopmentRegion</key><string>ru</string>
-    <key>CFBundleLocalizations</key><array><string>ru</string></array>
+    <key>CFBundleVersion</key><string>6</string>
+    <key>CFBundleShortVersionString</key><string>1.3.0</string>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleLocalizations</key><array><string>en</string><string>ru</string></array>
     <key>SUFeedURL</key><string>https://github.com/loujessler/airoha-mac/releases/latest/download/appcast.xml</string>
     <key>SUPublicEDKey</key><string>Y2TzmbBCnPrCvDecd01lJTRXyjJpxZ8Ho43Y4tJvtp0=</string>
     <key>SUEnableAutomaticChecks</key><true/>
@@ -20,6 +20,6 @@
     <key>LSMinimumSystemVersion</key><string>14.2</string>
     <key>LSUIElement</key><true/>
     <key>NSAudioCaptureUsageDescription</key>
-    <string>Чтобы менять громкость привязанных наушников, приложение уменьшает громкость системного звука перед выводом в наушники. Обработка идёт на этом Mac.</string>
+    <string>Airoha Mac adjusts the volume of system audio before it reaches your selected earbuds. Audio is processed on this Mac.</string>
 </dict>
 </plist>
