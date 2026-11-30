@@ -90,15 +90,12 @@ static NSColor *accent(void) {
         [_status.widthAnchor constraintEqualToAnchor:volumeCard.widthAnchor],
     ]];
 
-    _devices = [NSButton buttonWithTitle:@"Привязка наушников" image:symbol(@"headphones") target:nil action:NULL];
-    _devices.bezelStyle = NSBezelStyleRounded;
     _retry = [NSButton buttonWithTitle:@"Повторить" target:nil action:NULL];
     _retry.toolTip = @"Повторить подключение";
     [_retry setAccessibilityLabel:@"Повторить подключение"];
-    NSStackView *footer = row(@[_devices, [NSView new], _retry], 5);
     _retry.hidden = YES;
 
-    NSStackView *body = [NSStackView stackViewWithViews:@[header, card, footer]];
+    NSStackView *body = [NSStackView stackViewWithViews:@[header, card, _retry]];
     body.orientation = NSUserInterfaceLayoutOrientationVertical;
     body.alignment = NSLayoutAttributeLeading;
     body.spacing = 10;
@@ -110,7 +107,6 @@ static NSColor *accent(void) {
         [body.widthAnchor constraintEqualToConstant:304],
         [header.widthAnchor constraintEqualToAnchor:body.widthAnchor],
         [card.widthAnchor constraintEqualToAnchor:body.widthAnchor],
-        [footer.widthAnchor constraintEqualToAnchor:body.widthAnchor],
     ]];
 }
 

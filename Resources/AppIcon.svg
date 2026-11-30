@@ -1,14 +1,43 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 128 128" fill="none">
   <defs>
-    <linearGradient id="body" x2=".72" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#7972ec"/><stop offset=".52" stop-color="#5044b4"/><stop offset="1" stop-color="#302668"/></linearGradient>
-    <linearGradient id="metal" x2=".2" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#d3ceff"/></linearGradient>
+    <linearGradient id="tile" x1="12" y1="5" x2="107" y2="120" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#33314E"/><stop offset=".48" stop-color="#141426"/><stop offset="1" stop-color="#25203F"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="translate(94 28) rotate(125) scale(91 75)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8B77F3" stop-opacity=".8"/><stop offset=".6" stop-color="#6751D0" stop-opacity=".36"/><stop offset="1" stop-color="#403485" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="edge" x2=".85" y2="1">
+      <stop stop-color="#BBB9CE" stop-opacity=".65"/><stop offset=".52" stop-color="#BBAFFF" stop-opacity=".15"/><stop offset="1" stop-color="#AC9AE9" stop-opacity=".48"/>
+    </linearGradient>
+    <linearGradient id="rear" x1="4" y1="5" x2="37" y2="48" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F5F3FF"/><stop offset=".52" stop-color="#D0CBEF"/><stop offset="1" stop-color="#9B90C3"/>
+    </linearGradient>
+    <linearGradient id="front" x1="4" y1="0" x2="42" y2="40" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/><stop offset=".50" stop-color="#F5F3FF"/><stop offset=".76" stop-color="#E1DBF5"/><stop offset="1" stop-color="#C0B5DD"/>
+    </linearGradient>
+    <linearGradient id="tip" x2=".9" y2=".2">
+      <stop stop-color="#B8AFD1"/><stop offset=".42" stop-color="#F8F6FF"/><stop offset="1" stop-color="#D1C9E3"/>
+    </linearGradient>
+    <path id="shell" d="M9 5C15-.4 26-1.2 33 3.4c8 5.2 9.3 14 4.2 21.4-3.3 4.8-4.5 7.8-4.5 13.2v22.5c0 3.5-2.5 5.6-6 5.6s-6-2.2-6-5.6V34.7c0-3.5-1.2-5.5-4.8-6.9l-6-2.3C.5 21.9.9 12 9 5Z"/>
+    <path id="sleeve" d="M6.7 8.3C3.7 6.5 1.6 6.4-.1 7.5c-3.7 2.3-5.3 8.2-3.8 12.3.7 1.9 2.2 2.9 4.3 3.2l6.7.5c4.6-4.3 4.9-11.1-.4-15.2Z"/>
   </defs>
-  <rect x="4" y="4" width="120" height="120" rx="29" fill="url(#body)"/>
-  <rect x="5" y="5" width="118" height="118" rx="28" stroke="#fcfaff" stroke-opacity=".20" stroke-width="1.5"/>
-  <path d="M29 77V64a35 35 0 0 1 70 0v13" stroke="url(#metal)" stroke-width="8" stroke-linecap="round"/>
-  <g fill="url(#metal)">
-    <rect x="25" y="66" width="19" height="30" rx="9.5" transform="rotate(-8 34.5 81)"/>
-    <rect x="84" y="66" width="19" height="30" rx="9.5" transform="rotate(8 93.5 81)"/>
+  <rect x="4" y="4" width="120" height="120" rx="29" fill="url(#tile)"/>
+  <rect x="4" y="4" width="120" height="120" rx="29" fill="url(#glow)"/>
+  <rect x="4.7" y="4.7" width="118.6" height="118.6" rx="28.3" stroke="url(#edge)" stroke-width="1.4"/>
+  <g transform="translate(26 25) rotate(12 23 15) scale(.88)">
+    <use href="#sleeve" fill="url(#tip)"/>
+    <use href="#shell" fill="url(#rear)"/>
+    <path d="M13.6 7.1c2.2-1.2 6.4-2.6 9.5-2.5" stroke="#686378" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M21.5 60.9c3.7 1.8 7.1 1.8 10.4 0" stroke="#8C82A9" stroke-width="1.25"/>
   </g>
-  <path d="M54 74v8m10-17v25m10-20v15" stroke="white" stroke-opacity=".93" stroke-width="4.5" stroke-linecap="round"/>
+  <g transform="translate(102 40) scale(-1 1) rotate(14 22 15)">
+    <use href="#sleeve" fill="url(#tip)"/>
+    <use href="#shell" fill="url(#front)"/>
+    <ellipse cx="25.4" cy="12.1" rx="7.7" ry="3.4" transform="rotate(-17 25.4 12.1)" fill="#302D42"/>
+    <path d="M21.5 61.6c3.8 1.7 7 1.7 10.5-.1" stroke="#B3A7CA" stroke-width="1.2"/>
+    <g stroke="#766890" stroke-width="1.1" stroke-linecap="round">
+      <path d="M25.1 41.9v2.2m3-2.2v2.2m-3 6.7V53m3-2.2V53m-6.8-7h2m-2 2.8h2m6.8-2.8h2m-2 2.8h2"/>
+      <rect x="23.35" y="44.1" width="6.7" height="6.7" rx="1.55" fill="#ACA0D1"/>
+    </g>
+  </g>
 </svg>

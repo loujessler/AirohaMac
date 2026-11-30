@@ -7,8 +7,8 @@
     <key>CFBundleExecutable</key><string>AirohaMac</string>
     <key>CFBundleIconFile</key><string>AppIcon.icns</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleVersion</key><string>4</string>
-    <key>CFBundleShortVersionString</key><string>1.2.0</string>
+    <key>CFBundleVersion</key><string>5</string>
+    <key>CFBundleShortVersionString</key><string>1.2.1</string>
     <key>CFBundleDevelopmentRegion</key><string>ru</string>
     <key>CFBundleLocalizations</key><array><string>ru</string></array>
     <key>SUFeedURL</key><string>https://github.com/loujessler/airoha-mac/releases/latest/download/appcast.xml</string>

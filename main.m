@@ -21,7 +21,11 @@ static NSString *const HideMenuBarIcon = @"HideMenuBarIcon";
 
 - (void)applicationDidFinishLaunching:(NSNotification *)note {
     _item = [NSStatusBar.systemStatusBar statusItemWithLength:NSSquareStatusItemLength];
-    _item.button.image = [NSImage imageWithSystemSymbolName:@"headphones" accessibilityDescription:@"Airoha Mac"];
+    NSImage *statusIcon = [NSBundle.mainBundle imageForResource:@"MenuBarTemplate"];
+    statusIcon.template = YES;
+    statusIcon.accessibilityDescription = @"Airoha Mac";
+    _item.button.image = statusIcon;
+    [_item.button setAccessibilityLabel:@"Airoha Mac"];
     _item.button.target = self;
     _item.button.action = @selector(togglePanel:);
     _item.visible = ![NSUserDefaults.standardUserDefaults boolForKey:HideMenuBarIcon];
@@ -30,8 +34,6 @@ static NSString *const HideMenuBarIcon = @"HideMenuBarIcon";
     [_panel view];
     _panel.slider.target = self;
     _panel.slider.action = @selector(adjust:);
-    _panel.devices.target = self;
-    _panel.devices.action = @selector(showHeadphones:);
     _panel.more.target = self;
     _panel.more.action = @selector(showMore:);
     _panel.retry.target = self;
@@ -67,7 +69,7 @@ static NSString *const HideMenuBarIcon = @"HideMenuBarIcon";
     [_popover showRelativeToRect:_item.button.bounds ofView:_item.button preferredEdge:NSRectEdgeMinY];
     [_popover.contentViewController.view.window makeKeyWindow];
 }
-- (void)showHeadphones:(NSButton *)sender {
+- (NSMenu *)headphonesMenu {
     NSMenu *menu = [[NSMenu alloc] initWithTitle:@"Привязка наушников"];
     menu.autoenablesItems = NO;
     NSDictionary<NSString *, NSString *> *devices = [_route connectedHeadphones];
@@ -88,7 +90,7 @@ static NSString *const HideMenuBarIcon = @"HideMenuBarIcon";
     [menu addItem:NSMenuItem.separatorItem];
     [menu addItemWithTitle:@"Выбрать в настройках звука…" action:@selector(selectInSettings:) keyEquivalent:@""].target = self;
     if (selected) [menu addItemWithTitle:@"Снять привязку" action:@selector(bind:) keyEquivalent:@""].target = self;
-    [menu popUpMenuPositioningItem:nil atLocation:NSMakePoint(0, NSMinY(sender.bounds)) inView:sender];
+    return menu;
 }
 - (void)bind:(NSMenuItem *)sender { [_route bindHeadphoneUID:sender.representedObject]; }
 - (void)selectInSettings:(id)sender {
@@ -102,6 +104,9 @@ static NSString *const HideMenuBarIcon = @"HideMenuBarIcon";
     menu.autoenablesItems = NO;
     NSString *version = [NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"];
     [menu addItemWithTitle:[@"Airoha Mac " stringByAppendingString:version] action:NULL keyEquivalent:@""].enabled = NO;
+    NSMenu *headphones = [self headphonesMenu];
+    [menu addItemWithTitle:headphones.title action:NULL keyEquivalent:@""].submenu = headphones;
+    [menu addItem:NSMenuItem.separatorItem];
     NSMenuItem *check = [menu addItemWithTitle:@"Проверить обновления…" action:@selector(checkUpdates:) keyEquivalent:@""];
     check.target = self;
     check.enabled = _updates.updater.canCheckForUpdates;

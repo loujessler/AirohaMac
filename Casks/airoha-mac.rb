@@ -1,6 +1,6 @@
 cask "airoha-mac" do
-  version "1.2.0"
-  sha256 "fece492ddc45242b189d0a4cc0baa27351eac3fd98596a80a2e5aedcd8e222d0"
+  version "1.2.1"
+  sha256 "143779ad4176441d18cab3e6617b0a97c895cd5dceaeb92337ee12036be18a7a"
 
   url "https://github.com/loujessler/airoha-mac/releases/download/v#{version}/Airoha-Mac.zip"
   name "Airoha Mac"

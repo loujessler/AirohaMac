@@ -22,5 +22,8 @@ for size in 16 32 128 256 512; do
     sips -z "$retina" "$retina" "$stage/master.png" --out "$iconset/icon_${size}x${size}@2x.png" >/dev/null
 done
 iconutil -c icns "$iconset" -o "$app/Contents/Resources/AppIcon.icns"
+sips -s format png Resources/MenuBarTemplate.svg --out "$stage/menu-bar.png" >/dev/null
+sips -z 18 20 "$stage/menu-bar.png" --out "$app/Contents/Resources/MenuBarTemplate.png" >/dev/null
+sips -z 36 40 "$stage/menu-bar.png" --out "$app/Contents/Resources/MenuBarTemplate@2x.png" >/dev/null
 /usr/bin/codesign --force --sign - "$app"
 /usr/bin/codesign --verify --deep --strict --all-architectures "$app"

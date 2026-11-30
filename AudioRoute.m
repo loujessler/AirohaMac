@@ -321,7 +321,7 @@ static OSStatus render(AudioObjectID device, const AudioTimeStamp *now, const Au
         }
     }
     if (!_device) {
-        [self setStatus:_headphoneUID ? @"Ожидание привязанных наушников" : @"Выберите наушники"];
+        [self setStatus:_headphoneUID ? @"Ожидание привязанных наушников" : @"Выберите наушники в меню «Ещё»"];
         return;
     }
     if (_failed) {
