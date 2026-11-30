@@ -2,6 +2,7 @@
   <img src="docs/airoha-mark.png" width="100" height="100" alt="">
 </p>
 <h1 align="center">Airoha Mac</h1>
+<p align="center"><strong>Русский</strong> · <a href="README.en.md" lang="en">English</a></p>
 <p align="center"><strong>Громкость Bluetooth-наушников под контролем клавиш Mac.</strong></p>
 <p align="center">Если наушники играют на полную при любом положении ползунка, Airoha Mac меняет уровень самого звука. Подключите свою пару и регулируйте громкость как обычно.</p>
 <p align="center">
