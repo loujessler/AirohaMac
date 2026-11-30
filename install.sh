@@ -20,7 +20,7 @@ if /bin/launchctl print "$domain/io.github.loujessler.airoha-mac" >/dev/null 2>&
     /bin/launchctl bootout "$domain/io.github.loujessler.airoha-mac"
 fi
 if /usr/bin/pgrep -x AirohaMac >/dev/null; then
-    /usr/bin/pkill -TERM -x AirohaMac
+    /usr/bin/pkill -TERM -x AirohaMac || [ "$?" -eq 1 ]
     for retry in 1 2 3 4 5 6 7 8 9 10; do
         if ! /usr/bin/pgrep -x AirohaMac >/dev/null; then break; fi
         sleep 0.2
@@ -31,6 +31,7 @@ if /usr/bin/pgrep -x AirohaMac >/dev/null; then
     fi
 fi
 /usr/bin/ditto "$stage/Airoha Mac.app" "$app"
+touch "$app"
 /usr/bin/codesign --verify --strict "$app"
 /usr/bin/install -m 644 "$stage/agent.plist" "$agent"
 /bin/launchctl bootstrap "$domain" "$agent"
