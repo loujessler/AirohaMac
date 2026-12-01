@@ -6,14 +6,14 @@
 <p align="center"><strong>Громкость Bluetooth-наушников под контролем клавиш Mac.</strong></p>
 <p align="center">Если наушники играют на полную при любом положении ползунка, Airoha Mac меняет уровень самого звука. Подключите свою пару и регулируйте громкость как обычно.</p>
 <p align="center">
-  <a href="https://github.com/loujessler/airoha-mac/releases/latest/download/Airoha-Mac.zip"><img src="docs/download.svg" alt="Скачать Airoha Mac для macOS"></a>
+  <a href="https://github.com/loujessler/AirohaMac/releases/latest/download/Airoha-Mac.zip"><img src="docs/download.svg" alt="Скачать Airoha Mac для macOS"></a>
 </p>
 <p align="center">macOS 14.2+ · Apple Silicon и Intel</p>
 <p align="center">
   <a href="#homebrew">Homebrew</a> ·
   <a href="#первый-запуск">Первый запуск</a> ·
   <a href="#смена-наушников">Смена наушников</a> ·
-  <a href="https://github.com/loujessler/airoha-mac/releases">История версий</a>
+  <a href="https://github.com/loujessler/AirohaMac/releases">История версий</a>
 </p>
 
 ![Значок с парой вкладышей и панель Airoha Mac в тёмном и светлом оформлении. Слева громкость 25%, справа приложение ждёт подключения наушников.](docs/menu-preview.png)
@@ -34,7 +34,7 @@
 Подключите репозиторий приложения, разрешите Homebrew загрузить его cask и установите Airoha Mac:
 
 ```sh
-brew tap loujessler/airoha-mac https://github.com/loujessler/airoha-mac
+brew tap loujessler/airoha-mac https://github.com/loujessler/AirohaMac
 brew trust --cask loujessler/airoha-mac/airoha-mac
 brew install --cask loujessler/airoha-mac/airoha-mac
 ```
@@ -43,7 +43,7 @@ brew install --cask loujessler/airoha-mac/airoha-mac
 
 ### Из ZIP
 
-Скачайте ZIP, распакуйте его и перенесите **Airoha Mac** в папку **Программы**. [Скачать последнюю версию](https://github.com/loujessler/airoha-mac/releases/latest/download/Airoha-Mac.zip)
+Скачайте ZIP, распакуйте его и перенесите **Airoha Mac** в папку **Программы**. [Скачать последнюю версию](https://github.com/loujessler/AirohaMac/releases/latest/download/Airoha-Mac.zip)
 
 Пользователям версий 1.1.1 и старше нужно один раз установить новую версию через ZIP или Homebrew. Начиная с 1.2 приложение получает обновления самостоятельно.
 
@@ -55,7 +55,7 @@ brew install --cask loujessler/airoha-mac/airoha-mac
 
 Для запуска при входе добавьте **Airoha Mac** в **Системные настройки → Основные → Объекты входа**.
 
-**Язык приложения.** Airoha Mac поддерживает русский и английский и учитывает порядок предпочитаемых языков macOS. Чтобы выбрать язык только для приложения, откройте **Системные настройки → Основные → Язык и регион → Приложения**, добавьте **Airoha Mac**, выберите язык и перезапустите приложение.
+**Язык приложения.** Откройте **Ещё (…) → Язык** и выберите **Русский**, **English** или **Как в системе**. Панель и меню переключатся сразу, в том числе во время воспроизведения. Выбор сохранится после перезапуска.
 
 <details>
 <summary>Если macOS блокирует первый запуск или после подключения нет звука</summary>
@@ -81,7 +81,7 @@ brew install --cask loujessler/airoha-mac/airoha-mac
 | **Urinice MT ProX** | На реальной паре проверена регулировка ступеней громкости клавишами Mac. |
 | **Другие Bluetooth-наушники** | Для привязки нужен отдельный моно- или стереовыход с Bluetooth-адресом в идентификаторе Core Audio. Работа зависит от аудиопрофиля модели. |
 
-Если наушников нет в меню привязки, проверьте, видит ли их macOS в **Звук → Выход**. Для сообщения о проблеме укажите модель наушников и версии macOS и Airoha Mac. [Сообщить о проблеме](https://github.com/loujessler/airoha-mac/issues/new)
+Если наушников нет в меню привязки, проверьте, видит ли их macOS в **Звук → Выход**. Для сообщения о проблеме укажите модель наушников и версии macOS и Airoha Mac. [Сообщить о проблеме](https://github.com/loujessler/AirohaMac/issues/new)
 
 <details>
 <summary>Обработка звука и приватность</summary>
@@ -96,8 +96,8 @@ Airoha Mac использует Core Audio Process Tap, чтобы ослаби�
 Понадобятся Xcode Command Line Tools с SDK macOS 14.2 или новее. Чтобы установить приложение в `~/Applications` и включить запуск при входе, выполните:
 
 ```sh
-git clone https://github.com/loujessler/airoha-mac.git
-cd airoha-mac
+git clone https://github.com/loujessler/AirohaMac.git
+cd AirohaMac
 ./install.sh
 ```
 

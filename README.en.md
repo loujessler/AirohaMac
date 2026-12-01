@@ -6,14 +6,14 @@
 <p align="center"><strong>Use your Mac’s volume keys with Bluetooth earbuds.</strong></p>
 <p align="center">Some earbuds play at full volume at every setting above mute. Airoha Mac adjusts the audio signal before it reaches your earbuds, so each step on the volume slider makes a difference.</p>
 <p align="center">
-  <a href="https://github.com/loujessler/airoha-mac/releases/latest/download/Airoha-Mac.zip"><img src="docs/download-en.svg" alt="Download Airoha Mac for macOS"></a>
+  <a href="https://github.com/loujessler/AirohaMac/releases/latest/download/Airoha-Mac.zip"><img src="docs/download-en.svg" alt="Download Airoha Mac for macOS"></a>
 </p>
 <p align="center">macOS 14.2+ · Apple Silicon and Intel</p>
 <p align="center">
   <a href="#homebrew">Homebrew</a> ·
   <a href="#first-launch">First launch</a> ·
   <a href="#switching-earbuds">Switching earbuds</a> ·
-  <a href="https://github.com/loujessler/airoha-mac/releases">Release notes</a>
+  <a href="https://github.com/loujessler/AirohaMac/releases">Release notes</a>
 </p>
 
 ![The earbuds icon and volume panel in dark and light mode. The left panel shows 25% volume. The right panel is waiting for the selected earbuds to connect.](docs/menu-preview.png)
@@ -34,7 +34,7 @@
 Add the tap, trust the Airoha Mac cask and install the app.
 
 ```sh
-brew tap loujessler/airoha-mac https://github.com/loujessler/airoha-mac
+brew tap loujessler/airoha-mac https://github.com/loujessler/AirohaMac
 brew trust --cask loujessler/airoha-mac/airoha-mac
 brew install --cask loujessler/airoha-mac/airoha-mac
 ```
@@ -43,7 +43,7 @@ On Homebrew versions without the `trust` command, run the first and last lines. 
 
 ### ZIP download
 
-Download and extract the ZIP, then drag **Airoha Mac** into **Applications**. [Download the latest version](https://github.com/loujessler/airoha-mac/releases/latest/download/Airoha-Mac.zip)
+Download and extract the ZIP, then drag **Airoha Mac** into **Applications**. [Download the latest version](https://github.com/loujessler/AirohaMac/releases/latest/download/Airoha-Mac.zip)
 
 If you use version 1.1.1 or earlier, install the current release once through Homebrew or the ZIP. Versions 1.2 and later can update themselves.
 
@@ -55,7 +55,7 @@ If you use version 1.1.1 or earlier, install the current release once through Ho
 
 To start the app at login, add it under **System Settings → General → Login Items**.
 
-**App language.** Airoha Mac supports English and Russian and follows your macOS language preferences. To choose a language just for this app, open **System Settings → General → Language & Region → Applications**, add **Airoha Mac**, choose a language and relaunch the app.
+**App language.** Open **More (…) → Language** and choose **English**, **Русский** or **System Default**. The panel and menus switch immediately, even during playback. The choice is saved for the next launch.
 
 <details>
 <summary>If macOS blocks the first launch or your earbuds are silent</summary>
@@ -81,7 +81,7 @@ To choose a pair in macOS, open **More (…) → Select Earbuds → Choose in So
 | **Urinice MT ProX** | Volume adjustments with the Mac’s keyboard were verified on a physical pair. |
 | **Other Bluetooth earbuds** | The device must expose a separate mono or stereo output with a Bluetooth address in its Core Audio identifier. Compatibility depends on the audio profile. |
 
-If your earbuds don’t appear in the selection menu, check whether macOS lists them under **Sound → Output**. When reporting a problem, include the earbud model and the versions of macOS and Airoha Mac. [Report an issue](https://github.com/loujessler/airoha-mac/issues/new)
+If your earbuds don’t appear in the selection menu, check whether macOS lists them under **Sound → Output**. When reporting a problem, include the earbud model and the versions of macOS and Airoha Mac. [Report an issue](https://github.com/loujessler/AirohaMac/issues/new)
 
 <details>
 <summary>How audio processing works</summary>
@@ -96,8 +96,8 @@ Airoha Mac uses a Core Audio Process Tap to attenuate the signal before playback
 Install Xcode Command Line Tools with the macOS 14.2 SDK or later. To build the app, install it in `~/Applications` and start it at login, run these commands.
 
 ```sh
-git clone https://github.com/loujessler/airoha-mac.git
-cd airoha-mac
+git clone https://github.com/loujessler/AirohaMac.git
+cd AirohaMac
 ./install.sh
 ```
 

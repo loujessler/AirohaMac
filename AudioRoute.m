@@ -1,4 +1,5 @@
 #import "AudioRoute.h"
+#import "Language.h"
 #import "Gain.h"
 #import <CoreAudio/CoreAudio.h>
 #import <CoreAudio/AudioHardwareTapping.h>
@@ -99,7 +100,8 @@ static OSStatus render(AudioObjectID device, const AudioTimeStamp *now, const Au
     GainState _gain;
     AudioObjectPropertyListenerBlock _change;
     NSTimer *_timer;
-    NSString *_status;
+    NSString *_statusKey;
+    NSNumber *_statusCode;
     BOOL _active, _failed, _stopped, _selectOnStart;
     float _volume;
     Float64 _rate;
@@ -111,16 +113,20 @@ static OSStatus render(AudioObjectID device, const AudioTimeStamp *now, const Au
 @synthesize active = _active, failed = _failed, volume = _volume;
 
 - (NSString *)status {
-    if (_selectionDeadline > NSProcessInfo.processInfo.systemUptime) return NSLocalizedString(@"Choose an output in Sound Settings", nil);
-    return _status;
+    if (_selectionDeadline > NSProcessInfo.processInfo.systemUptime) return AppString(@"Choose an output in Sound Settings");
+    if (!_statusKey) return @"";
+    NSString *message = AppString(_statusKey);
+    return _statusCode ? [NSString stringWithFormat:@"%@ (%@)", message, _statusCode] : message;
 }
 
-- (void)setStatus:(NSString *)text {
-    if (![_status isEqualToString:text]) {
-        _status = [text copy];
-        NSLog(@"%@", text);
-    }
+- (void)setStatus:(NSString *)key code:(NSNumber *)code {
+    if ([_statusKey isEqual:key] && (_statusCode == code || [_statusCode isEqual:code])) return;
+    _statusKey = [key copy];
+    _statusCode = code;
+    NSLog(@"%@", self.status);
 }
+
+- (void)setStatus:(NSString *)key { [self setStatus:key code:nil]; }
 
 - (void)watch:(BOOL)add object:(AudioObjectID)obj selector:(AudioObjectPropertySelector)key scope:(AudioObjectPropertyScope)scope {
     AudioObjectPropertyAddress a = address(key, scope);
@@ -163,7 +169,7 @@ static OSStatus render(AudioObjectID device, const AudioTimeStamp *now, const Au
     if ([_headphoneUID isEqualToString:uid]) return;
     if (uid && ![headphoneUID(targetDevice(uid)) isEqualToString:uid]) return;
     if (_device && _device == targetDevice(_headphoneUID) && ![self muteTarget]) {
-        [self setStatus:NSLocalizedString(@"Couldn’t mute the previous earbuds", nil)];
+        [self setStatus:@"Couldn’t mute the previous earbuds"];
         return;
     }
     _headphoneUID = [uid copy];
@@ -206,15 +212,15 @@ static OSStatus render(AudioObjectID device, const AudioTimeStamp *now, const Au
     [self muteTarget];
     [self tearDown];
     _failed = YES;
-    [self setStatus:[NSString stringWithFormat:@"%@ (%d)", step, (int)code]];
+    [self setStatus:step code:@(code)];
 }
 
 - (void)prepare {
     _failed = NO;
     _retryAt = 0;
-    if (![self muteTarget]) { [self fail:NSLocalizedString(@"Couldn’t mute the earbuds", nil) code:-1]; return; }
+    if (![self muteTarget]) { [self fail:@"Couldn’t mute the earbuds" code:-1]; return; }
     if (streamCount(_device, Input) != 0 || streamCount(_device, Output) != 1) {
-        [self fail:NSLocalizedString(@"Waiting for the audio profile", nil) code:-1];
+        [self fail:@"Waiting for the audio profile" code:-1];
         _retryAt = NSProcessInfo.processInfo.systemUptime + 3;
         return;
     }
@@ -223,7 +229,7 @@ static OSStatus render(AudioObjectID device, const AudioTimeStamp *now, const Au
     UInt32 size = sizeof(AudioObjectID);
     AudioObjectID selfID = 0;
     OSStatus err = AudioObjectGetPropertyData(System, &a, sizeof(pid), &pid, &size, &selfID);
-    if (err || !selfID) { [self fail:NSLocalizedString(@"Couldn’t identify the audio process", nil) code:err]; return; }
+    if (err || !selfID) { [self fail:@"Couldn’t identify the audio process" code:err]; return; }
 
     CATapDescription *desc = [[CATapDescription alloc] initExcludingProcesses:@[@(selfID)]
                                                                  andDeviceUID:_headphoneUID withStream:0];
@@ -231,7 +237,7 @@ static OSStatus render(AudioObjectID device, const AudioTimeStamp *now, const Au
     desc.privateTap = YES;
     desc.muteBehavior = CATapMuted;
     err = AudioHardwareCreateProcessTap(desc, &_tap);
-    if (err) { [self fail:NSLocalizedString(@"Check system audio recording permission", nil) code:err]; return; }
+    if (err) { [self fail:@"Check system audio recording permission" code:err]; return; }
 
     NSDictionary *config = @{
         @kAudioAggregateDeviceNameKey: @"Airoha Mac",
@@ -244,9 +250,9 @@ static OSStatus render(AudioObjectID device, const AudioTimeStamp *now, const Au
         @kAudioAggregateDeviceTapAutoStartKey: @NO
     };
     err = AudioHardwareCreateAggregateDevice((__bridge CFDictionaryRef)config, &_aggregate);
-    if (err) { [self fail:NSLocalizedString(@"Couldn’t create the audio device", nil) code:err]; return; }
+    if (err) { [self fail:@"Couldn’t create the audio device" code:err]; return; }
     _deadline = NSProcessInfo.processInfo.systemUptime + 8;
-    [self setStatus:NSLocalizedString(@"Preparing the audio output…", nil)];
+    [self setStatus:@"Preparing the audio output…"];
 }
 
 - (void)startRenderer {
@@ -255,7 +261,7 @@ static OSStatus render(AudioObjectID device, const AudioTimeStamp *now, const Au
         !compatiblePCM(in) || !compatiblePCM(out) ||
         in.mChannelsPerFrame != out.mChannelsPerFrame || in.mSampleRate != out.mSampleRate) {
         if (NSProcessInfo.processInfo.systemUptime >= _deadline) {
-            [self fail:NSLocalizedString(@"Couldn’t match the audio formats", nil) code:-1];
+            [self fail:@"Couldn’t match the audio formats" code:-1];
             _retryAt = NSProcessInfo.processInfo.systemUptime + 3;
         }
         return;
@@ -263,7 +269,7 @@ static OSStatus render(AudioObjectID device, const AudioTimeStamp *now, const Au
     OSStatus err = AudioDeviceCreateIOProcID(_aggregate, render, &_gain, &_proc);
     if (!err) err = AudioDeviceStart(_aggregate, _proc);
     if (err) {
-        [self fail:NSLocalizedString(@"Couldn’t start audio processing", nil) code:err];
+        [self fail:@"Couldn’t start audio processing" code:err];
         if (err == MACH_RCV_TIMED_OUT) _retryAt = NSProcessInfo.processInfo.systemUptime + 3;
         return;
     }
@@ -276,15 +282,15 @@ static OSStatus render(AudioObjectID device, const AudioTimeStamp *now, const Au
     UInt32 unmuted = 0;
     OSStatus err = put(_device, Volume, Output, &level, sizeof(level));
     if (!err) err = put(_device, Mute, Output, &unmuted, sizeof(unmuted));
-    if (err) { [self fail:NSLocalizedString(@"Couldn’t set the initial volume", nil) code:err]; return; }
+    if (err) { [self fail:@"Couldn’t set the initial volume" code:err]; return; }
     if (_selectOnStart) {
         _selectOnStart = NO;
         err = put(System, kAudioHardwarePropertyDefaultOutputDevice, Global, &_device, sizeof(_device));
-        if (err) { [self fail:NSLocalizedString(@"Couldn’t select the audio output", nil) code:err]; return; }
+        if (err) { [self fail:@"Couldn’t select the audio output" code:err]; return; }
     }
     _active = YES;
     _settleUntil = NSProcessInfo.processInfo.systemUptime + 1;
-    [self setStatus:NSLocalizedString(@"Volume control is on", nil)];
+    [self setStatus:@"Volume control is on"];
 }
 
 - (void)refresh {
@@ -321,7 +327,7 @@ static OSStatus render(AudioObjectID device, const AudioTimeStamp *now, const Au
         }
     }
     if (!_device) {
-        [self setStatus:_headphoneUID ? NSLocalizedString(@"Waiting for selected earbuds", nil) : NSLocalizedString(@"Choose your earbuds in the More menu", nil)];
+        [self setStatus:_headphoneUID ? @"Waiting for selected earbuds" : @"Choose your earbuds in the More menu"];
         return;
     }
     if (_failed) {
@@ -332,13 +338,13 @@ static OSStatus render(AudioObjectID device, const AudioTimeStamp *now, const Au
     }
     if (!_proc) { [self startRenderer]; return; }
     if (atomic_load(&_gain.invalidLayout)) {
-        [self fail:NSLocalizedString(@"Audio channel layout changed", nil) code:-1];
+        [self fail:@"Audio channel layout changed" code:-1];
         _retryAt = NSProcessInfo.processInfo.systemUptime + 1;
         return;
     }
     if (!_active) {
         if (atomic_load(&_gain.rendered) > 0) [self activate];
-        else if (NSProcessInfo.processInfo.systemUptime >= _deadline) [self fail:NSLocalizedString(@"No audio received. Check system audio recording permission.", nil) code:-1];
+        else if (NSProcessInfo.processInfo.systemUptime >= _deadline) [self fail:@"No audio received. Check system audio recording permission." code:-1];
         if (!_active) return;
     }
     Float64 hz = 0;
@@ -349,7 +355,7 @@ static OSStatus render(AudioObjectID device, const AudioTimeStamp *now, const Au
     UInt32 muted = 1;
     OSStatus err = get(_device, Volume, Output, &level, sizeof(level));
     if (!err) err = get(_device, Mute, Output, &muted, sizeof(muted));
-    if (err) { [self fail:NSLocalizedString(@"Couldn’t read the volume", nil) code:err]; return; }
+    if (err) { [self fail:@"Couldn’t read the volume" code:err]; return; }
     if (NSProcessInfo.processInfo.systemUptime < _settleUntil && level > InitialVolume) {
         level = InitialVolume;
         put(_device, Volume, Output, &level, sizeof(level));
@@ -368,7 +374,7 @@ static OSStatus render(AudioObjectID device, const AudioTimeStamp *now, const Au
     UInt32 muted = level <= 0;
     OSStatus err = put(_device, Volume, Output, &level, sizeof(level));
     if (!err) err = put(_device, Mute, Output, &muted, sizeof(muted));
-    if (err) [self fail:NSLocalizedString(@"Couldn’t change the volume", nil) code:err];
+    if (err) [self fail:@"Couldn’t change the volume" code:err];
     else [self refresh];
 }
 

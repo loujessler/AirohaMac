@@ -6,7 +6,7 @@ trap 'rm -rf "$stage"' EXIT
 
 account=io.github.loujessler.airoha-mac
 version=$(plutil -extract CFBundleShortVersionString raw Info.plist)
-repo=https://github.com/loujessler/airoha-mac
+repo=https://github.com/loujessler/AirohaMac
 dist="build/release/$version"
 mkdir -p "$stage/archives" "$dist"
 bash tools/fetch-sparkle.sh "$stage/sparkle"

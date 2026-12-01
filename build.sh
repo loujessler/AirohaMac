@@ -11,7 +11,7 @@ bash tools/fetch-sparkle.sh "$stage/sparkle"
 ditto "$stage/sparkle/Sparkle.framework" "$frameworks/Sparkle.framework"
 cp "$stage/sparkle/LICENSE" "$app/Contents/Resources/Sparkle-LICENSE.txt"
 xcrun clang -arch arm64 -arch x86_64 -O2 -Wall -Wextra -Wno-unused-parameter -Werror -fobjc-arc -mmacosx-version-min=14.2 \
-    main.m VolumePanel.m AudioRoute.m Gain.c -framework AppKit -framework CoreAudio -framework AudioToolbox \
+    main.m Language.m VolumePanel.m AudioRoute.m Gain.c -framework AppKit -framework CoreAudio -framework AudioToolbox \
     -F "$frameworks" -framework Sparkle -Wl,-rpath,@executable_path/../Frameworks \
     -o "$app/Contents/MacOS/AirohaMac"
 cp Info.plist "$app/Contents/Info.plist"

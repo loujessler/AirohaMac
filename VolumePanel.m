@@ -1,4 +1,5 @@
 #import "VolumePanel.h"
+#import "Language.h"
 
 static NSImage *symbol(NSString *name) {
     return [NSImage imageWithSystemSymbolName:name accessibilityDescription:nil];
@@ -21,7 +22,7 @@ static NSColor *accent(void) {
 }
 
 @implementation VolumePanel {
-    NSTextField *_status, *_amount;
+    NSTextField *_status, *_amount, *_volumeLabel;
     NSNumberFormatter *_percent;
 }
 
@@ -36,15 +37,13 @@ static NSColor *accent(void) {
     title.font = [NSFont systemFontOfSize:17 weight:NSFontWeightSemibold];
     _more = [NSButton buttonWithImage:symbol(@"ellipsis.circle") target:nil action:NULL];
     _more.bordered = NO;
-    _more.toolTip = NSLocalizedString(@"More", nil);
-    [_more setAccessibilityLabel:NSLocalizedString(@"More", nil)];
     NSStackView *header = row(@[icon, title, [NSView new], _more], 8);
 
-    NSTextField *label = [NSTextField labelWithString:NSLocalizedString(@"Volume", nil)];
-    label.font = [NSFont systemFontOfSize:14 weight:NSFontWeightMedium];
+    _volumeLabel = [NSTextField labelWithString:@""];
+    _volumeLabel.font = [NSFont systemFontOfSize:14 weight:NSFontWeightMedium];
     _amount = [NSTextField labelWithString:@"—"];
     _amount.font = [NSFont monospacedDigitSystemFontOfSize:25 weight:NSFontWeightSemibold];
-    NSStackView *level = row(@[label, [NSView new], _amount], 6);
+    NSStackView *level = row(@[_volumeLabel, [NSView new], _amount], 6);
     _percent = [NSNumberFormatter new];
     _percent.numberStyle = NSNumberFormatterPercentStyle;
     _percent.maximumFractionDigits = 1;
@@ -52,7 +51,6 @@ static NSColor *accent(void) {
     _slider = [NSSlider sliderWithValue:0 minValue:0 maxValue:100 target:nil action:NULL];
     _slider.continuous = YES;
     _slider.trackFillColor = accent();
-    [_slider setAccessibilityLabel:NSLocalizedString(@"Earbud volume", nil)];
     NSImageView *quiet = [NSImageView imageViewWithImage:symbol(@"speaker.fill")];
     NSImageView *loud = [NSImageView imageViewWithImage:symbol(@"speaker.wave.3.fill")];
     for (NSImageView *speaker in @[quiet, loud]) {
@@ -90,9 +88,8 @@ static NSColor *accent(void) {
         [_status.widthAnchor constraintEqualToAnchor:volumeCard.widthAnchor],
     ]];
 
-    _retry = [NSButton buttonWithTitle:NSLocalizedString(@"Retry", nil) target:nil action:NULL];
-    _retry.toolTip = NSLocalizedString(@"Retry connection", nil);
-    [_retry setAccessibilityLabel:NSLocalizedString(@"Retry connection", nil)];
+    _retry = [NSButton buttonWithTitle:@"" target:nil action:NULL];
+    [self refreshLanguage];
     _retry.hidden = YES;
 
     NSStackView *body = [NSStackView stackViewWithViews:@[header, card, _retry]];
@@ -108,6 +105,16 @@ static NSColor *accent(void) {
         [header.widthAnchor constraintEqualToAnchor:body.widthAnchor],
         [card.widthAnchor constraintEqualToAnchor:body.widthAnchor],
     ]];
+}
+
+- (void)refreshLanguage {
+    _volumeLabel.stringValue = AppString(@"Volume");
+    _more.toolTip = AppString(@"More");
+    [_more setAccessibilityLabel:_more.toolTip];
+    [_slider setAccessibilityLabel:AppString(@"Earbud volume")];
+    _retry.title = AppString(@"Retry");
+    _retry.toolTip = AppString(@"Retry connection");
+    [_retry setAccessibilityLabel:_retry.toolTip];
 }
 
 - (void)displayVolume:(float)volume active:(BOOL)active failed:(BOOL)failed status:(NSString *)status {
